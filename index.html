@@ -264,13 +264,13 @@
               ↑ 처음
             </button>
             <div class="flex items-center bg-[#F5F4F0] rounded-xl p-0.5 border border-[#EAE8E1]" role="group" aria-label="글자 크기 조절">
-              <button type="button" data-font="sm" class="font-size-btn px-2 py-1 text-[11px] rounded-lg text-[#666B66] hover:text-[#262926] transition">
+              <button type="button" data-font="sm" aria-label="글자 크기 줄이기" class="font-size-btn disabled:opacity-40 disabled:cursor-not-allowed px-2 py-1 text-[11px] rounded-lg text-[#666B66] hover:text-[#262926] transition">
                 가-
               </button>
-              <button type="button" data-font="md" class="font-size-btn px-2 py-1 text-[11px] rounded-lg bg-white text-[#262926] font-semibold shadow-xs transition">
-                가
+              <button type="button" data-font="md" aria-label="기본 글자 크기로 돌아가기" title="기본 크기로 돌아가기" class="font-size-btn px-2 py-1 text-[11px] rounded-lg bg-white text-[#262926] font-semibold shadow-xs transition">
+                <span id="fontSizeValue" aria-live="polite">16</span>
               </button>
-              <button type="button" data-font="lg" class="font-size-btn px-2 py-1 text-[11px] rounded-lg text-[#666B66] hover:text-[#262926] transition">
+              <button type="button" data-font="lg" aria-label="글자 크기 키우기" class="font-size-btn disabled:opacity-40 disabled:cursor-not-allowed px-2 py-1 text-[11px] rounded-lg text-[#666B66] hover:text-[#262926] transition">
                 가+
               </button>
             </div>
@@ -278,7 +278,7 @@
         </div>
 
         <div class="relative">
-          <div id="chantScrollContainer" class="chant-scroll h-[330px] sm:h-[380px] max-h-[46vh] overflow-y-auto px-5 sm:px-7 py-5 text-[#2E312E] chant-font text-base sm:text-[17px] leading-[2.0] space-y-4">
+          <div id="chantScrollContainer" class="chant-scroll h-[330px] sm:h-[380px] max-h-[46vh] overflow-y-auto px-5 sm:px-7 py-5 text-[#2E312E] chant-font leading-[2.0] space-y-4" style="font-size: 16px;">
             <div class="space-y-1.5">
               <p>나모라 다나다라 야야</p>
               <p>나막알약 바로기제 새바라야 모지사다바야</p>
@@ -335,7 +335,7 @@
             <div class="space-y-1.5 pb-6">
               <p>나모라 다나다라 야야</p>
               <p>나막알야 바로기제 새바라야 사바하</p>
-              <p class="pt-2.5 text-xs sm:text-sm text-[#7A827A] font-sans">(3번 반복 시) 나모라 다나다라 야야 나막알야 바로기제 새바라야 사바하 (×3)</p>
+              <p class="pt-2.5 text-[#7A827A] font-sans" style="font-size: 0.85em;">(3번 반복 시) 나모라 다나다라 야야 나막알야 바로기제 새바라야 사바하 (×3)</p>
             </div>
           </div>
 
@@ -578,6 +578,11 @@
   <script>
     const STORAGE_KEY = 'shinmyo_dharani_records_v1';
     const FONT_SIZE_KEY = 'shinmyo_dharani_fontsize_v1';
+    const FONT_MIN = 12;
+    const FONT_MAX = 40;
+    const FONT_DEFAULT = 16;
+    const FONT_STEP = 2;
+    let currentFontSize = FONT_DEFAULT;
     const WISH_STORAGE_KEY = 'shinmyo_dharani_wishes_v1';
     const GOAL_STAGES = [21, 42, 50, 100, 150, 200, 250, 300];
 
@@ -1145,27 +1150,22 @@
       document.getElementById('monthlySummaryText').textContent = `이달 누적 ${monthlyTotalCount}독`;
     }
 
-    function applyFontSize(sizeKey) {
-      const container = document.getElementById('chantScrollContainer');
-      container.classList.remove('text-sm', 'text-base', 'sm:text-[17px]', 'text-lg', 'sm:text-xl');
+    function applyFontSize(size) {
+      // 기존 sm/md/lg 설정도 유지할 수 있도록 숫자로 변환합니다.
+      const legacySizes = { sm: 14, md: FONT_DEFAULT, lg: 18 };
+      const value = Object.prototype.hasOwnProperty.call(legacySizes, size)
+        ? legacySizes[size] : Number(size);
+      const validSize = Number.isFinite(value) && value > 0 ? value : FONT_DEFAULT;
+      currentFontSize = Math.max(FONT_MIN, Math.min(FONT_MAX,
+        Math.round(validSize / FONT_STEP) * FONT_STEP));
 
-      if (sizeKey === 'sm') {
-        container.classList.add('text-sm');
-      } else if (sizeKey === 'lg') {
-        container.classList.add('text-lg', 'sm:text-xl');
-      } else {
-        container.classList.add('text-base', 'sm:text-[17px]');
-      }
-
-      document.querySelectorAll('.font-size-btn').forEach(btn => {
-        const isActive = btn.dataset.font === sizeKey;
-        btn.className = isActive
-          ? 'font-size-btn px-2 py-1 text-[11px] rounded-lg bg-white text-[#262926] font-semibold shadow-xs transition'
-          : 'font-size-btn px-2 py-1 text-[11px] rounded-lg text-[#666B66] hover:text-[#262926] transition';
-      });
+      document.getElementById('chantScrollContainer').style.fontSize = `${currentFontSize}px`;
+      document.getElementById('fontSizeValue').textContent = currentFontSize;
+      document.querySelector('.font-size-btn[data-font="sm"]').disabled = currentFontSize <= FONT_MIN;
+      document.querySelector('.font-size-btn[data-font="lg"]').disabled = currentFontSize >= FONT_MAX;
 
       try {
-        localStorage.setItem(FONT_SIZE_KEY, sizeKey);
+        localStorage.setItem(FONT_SIZE_KEY, String(currentFontSize));
       } catch (e) {}
     }
 
@@ -1206,7 +1206,11 @@
       });
 
       document.querySelectorAll('.font-size-btn').forEach(btn => {
-        btn.addEventListener('click', () => applyFontSize(btn.dataset.font));
+        btn.addEventListener('click', () => {
+          if (btn.dataset.font === 'sm') applyFontSize(currentFontSize - FONT_STEP);
+          else if (btn.dataset.font === 'lg') applyFontSize(currentFontSize + FONT_STEP);
+          else applyFontSize(FONT_DEFAULT);
+        });
       });
 
       document.getElementById('openHistoryBtn').addEventListener('click', openHistoryModal);
