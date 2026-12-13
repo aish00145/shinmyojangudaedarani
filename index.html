@@ -67,6 +67,59 @@
     .animate-fade-up {
       animation: fadeSlideUp 0.25s ease-out forwards;
     }
+
+    /* 전체 글자 크기: 간격과 아이콘 크기는 유지하고 텍스트만 조절합니다. */
+    :root { --page-font-scale: 1; }
+    body { font-size: calc(16px * var(--page-font-scale)); }
+    button, input, textarea, select { font-size: inherit; }
+    #chantScrollContainer { font-size: calc(16px * var(--page-font-scale)); }
+    #topToolbar > * { flex-shrink: 0; }
+    #topToolbar .font-size-btn { min-height: 34px; white-space: nowrap; }
+    #topToolbar { justify-content: flex-start; }
+    #topToolbar > [role="group"] { margin-left: auto; }
+    #topCompactProgress { white-space: nowrap; }
+    #beadGrid > button, #calendarGrid > button { min-width: 0; height: auto; min-height: 40px; padding: 5px 1px; overflow-wrap: anywhere; }
+    #beadGrid > button { flex-wrap: wrap; }
+    #calendarGrid > button { min-height: 48px; }
+    #modalCountInput { min-width: 0; }
+    #modalCountInput, #modalCountInput ~ button { height: auto; min-height: 36px; }
+    #modalCountInput ~ button { white-space: normal; }
+    #historyModal .flex.items-center.justify-between, #historyModal .flex.items-center.gap-1\.5 { flex-wrap: wrap; }
+    #historyModal [id="calMonthTitle"] { min-width: 0; text-align: center; }
+    #ritualContent, #postRitualContent, #historyModal { overflow-wrap: anywhere; }
+    #toggleRitualBtn > div:first-child, #togglePostRitualBtn > div:first-child, #toggleWishEditorBtn > div:first-child { flex-wrap: wrap; min-width: 0; }
+    #toastMessage { max-width: calc(100% - 24px); width: max-content; }
+    html[data-large-font="true"] #beadGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    [class~="text-2xl"] { font-size: calc(24px * var(--page-font-scale)) !important; }
+    [class~="text-2xl"]:not([class*="leading-"]) { line-height: 1.4 !important; }
+    [class~="text-[10px]"] { font-size: calc(10px * var(--page-font-scale)) !important; }
+    [class~="text-[10px]"]:not([class*="leading-"]) { line-height: 1.4 !important; }
+    [class~="text-[11px]"] { font-size: calc(11px * var(--page-font-scale)) !important; }
+    [class~="text-[11px]"]:not([class*="leading-"]) { line-height: 1.4 !important; }
+    [class~="text-base"] { font-size: calc(16px * var(--page-font-scale)) !important; }
+    [class~="text-base"]:not([class*="leading-"]) { line-height: 1.4 !important; }
+    [class~="text-sm"] { font-size: calc(14px * var(--page-font-scale)) !important; }
+    [class~="text-sm"]:not([class*="leading-"]) { line-height: 1.4 !important; }
+    [class~="text-xs"] { font-size: calc(12px * var(--page-font-scale)) !important; }
+    [class~="text-xs"]:not([class*="leading-"]) { line-height: 1.4 !important; }
+    @media (min-width: 640px) {
+      [class~="sm:text-3xl"] { font-size: calc(30px * var(--page-font-scale)) !important; }
+      [class~="sm:text-3xl"]:not([class*="leading-"]) { line-height: 1.4 !important; }
+      [class~="sm:text-[11px]"] { font-size: calc(11px * var(--page-font-scale)) !important; }
+      [class~="sm:text-[11px]"]:not([class*="leading-"]) { line-height: 1.4 !important; }
+      [class~="sm:text-[13px]"] { font-size: calc(13px * var(--page-font-scale)) !important; }
+      [class~="sm:text-[13px]"]:not([class*="leading-"]) { line-height: 1.4 !important; }
+      [class~="sm:text-[17px]"] { font-size: calc(17px * var(--page-font-scale)) !important; }
+      [class~="sm:text-[17px]"]:not([class*="leading-"]) { line-height: 1.4 !important; }
+      [class~="sm:text-base"] { font-size: calc(16px * var(--page-font-scale)) !important; }
+      [class~="sm:text-base"]:not([class*="leading-"]) { line-height: 1.4 !important; }
+      [class~="sm:text-lg"] { font-size: calc(18px * var(--page-font-scale)) !important; }
+      [class~="sm:text-lg"]:not([class*="leading-"]) { line-height: 1.4 !important; }
+      [class~="sm:text-sm"] { font-size: calc(14px * var(--page-font-scale)) !important; }
+      [class~="sm:text-sm"]:not([class*="leading-"]) { line-height: 1.4 !important; }
+      [class~="sm:text-xs"] { font-size: calc(12px * var(--page-font-scale)) !important; }
+      [class~="sm:text-xs"]:not([class*="leading-"]) { line-height: 1.4 !important; }
+    }
   </style>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon.png" />
@@ -78,31 +131,18 @@
 
   <main class="w-full max-w-md sm:max-w-lg flex flex-col gap-3.5 sm:gap-4 pb-12">
 
-    <!-- 상단 헤더 -->
-    <header class="flex items-center justify-between gap-2 px-0.5">
-      <div class="flex items-center gap-2">
-        <svg class="w-7 h-7 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <ellipse cx="32" cy="48" rx="20" ry="5" fill="#7D9B76" opacity="0.85"/>
-          <path d="M32 45C20 45 11 38 12 28C18 30 24 35 32 45Z" fill="#E8A5B0"/>
-          <path d="M32 45C44 45 53 38 52 28C46 30 40 35 32 45Z" fill="#E8A5B0"/>
-          <path d="M32 45C22 42 17 31 21 20C26 24 30 33 32 45Z" fill="#F2BDC6"/>
-          <path d="M32 45C42 42 47 31 43 20C38 24 34 33 32 45Z" fill="#F2BDC6"/>
-          <path d="M32 14C26 23 26 36 32 45C38 36 38 23 32 14Z" fill="#F9D5DC"/>
-        </svg>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold text-[#232623] leading-tight">
-            신묘장구대다라니
-          </h1>
-          <p class="text-[11px] text-[#7E837E]">매일 새벽 02:00 일자 전환</p>
-        </div>
-      </div>
+    <!-- 상단 헤더: 제목 및 일자 전환 안내 -->
+    <header class="px-0.5">
+      <h1 class="text-base sm:text-lg font-bold text-[#232623] leading-tight">신묘장구대다라니</h1>
+      <p class="text-[11px] text-[#7E837E] mt-0.5">매일 새벽 02:00 일자 전환</p>
+    </header>
 
-      <div class="flex items-center gap-1.5">
+    <!-- 상단 조작 영역: 진행률, 달력, 전체 글자 크기 -->
+    <section id="topToolbar" class="flex flex-wrap items-center justify-between gap-2" aria-label="수행 현황 및 화면 설정">
         <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#E8EFE8] border border-[#CEDBCE] text-xs font-semibold text-[#3F5740]">
           <span>🪷</span>
           <span id="topCompactProgress">0 / 21독</span>
         </div>
-
         <button id="openHistoryBtn" type="button"
           class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#E6E4DD] shadow-xs text-xs font-medium text-[#4A4F4A] hover:bg-[#F3F5F2] active:scale-95 transition">
           <svg class="w-3.5 h-3.5 text-[#6C856E]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -113,8 +153,18 @@
           </svg>
           <span>수행 달력·기록</span>
         </button>
-      </div>
-    </header>
+            <div class="flex items-center bg-[#F5F4F0] rounded-xl p-0.5 border border-[#EAE8E1]" role="group" aria-label="전체 페이지 글자 크기 조절">
+              <button type="button" data-font="sm" aria-label="글자 크기 줄이기" class="font-size-btn disabled:opacity-40 disabled:cursor-not-allowed px-2 py-1.5 text-[11px] rounded-lg text-[#666B66] hover:text-[#262926] transition">
+                가−
+              </button>
+              <button type="button" data-font="md" aria-label="기본 글자 크기로 돌아가기" title="기본 크기로 돌아가기" class="font-size-btn px-2 py-1.5 text-[11px] rounded-lg bg-white text-[#262926] font-semibold shadow-xs transition">
+                <span id="fontSizeValue" aria-live="polite">100%</span>
+              </button>
+              <button type="button" data-font="lg" aria-label="글자 크기 키우기" class="font-size-btn disabled:opacity-40 disabled:cursor-not-allowed px-2 py-1.5 text-[11px] rounded-lg text-[#666B66] hover:text-[#262926] transition">
+                가+
+              </button>
+            </div>
+    </section>
 
     <!-- 날짜 선택 네비게이션 카드 -->
     <section class="bg-white rounded-2xl border border-[#EAE8E1] shadow-[0_2px_10px_rgba(0,0,0,0.02)] px-2.5 py-2 flex items-center justify-between gap-1.5">
@@ -263,22 +313,11 @@
               class="px-2.5 py-1 rounded-lg bg-[#F5F4F0] border border-[#EAE8E1] text-[11px] font-medium text-[#5C615C] hover:bg-[#ECEAE3] active:scale-95 transition">
               ↑ 처음
             </button>
-            <div class="flex items-center bg-[#F5F4F0] rounded-xl p-0.5 border border-[#EAE8E1]" role="group" aria-label="글자 크기 조절">
-              <button type="button" data-font="sm" aria-label="글자 크기 줄이기" class="font-size-btn disabled:opacity-40 disabled:cursor-not-allowed px-2 py-1 text-[11px] rounded-lg text-[#666B66] hover:text-[#262926] transition">
-                가-
-              </button>
-              <button type="button" data-font="md" aria-label="기본 글자 크기로 돌아가기" title="기본 크기로 돌아가기" class="font-size-btn px-2 py-1 text-[11px] rounded-lg bg-white text-[#262926] font-semibold shadow-xs transition">
-                <span id="fontSizeValue" aria-live="polite">16</span>
-              </button>
-              <button type="button" data-font="lg" aria-label="글자 크기 키우기" class="font-size-btn disabled:opacity-40 disabled:cursor-not-allowed px-2 py-1 text-[11px] rounded-lg text-[#666B66] hover:text-[#262926] transition">
-                가+
-              </button>
-            </div>
           </div>
         </div>
 
         <div class="relative">
-          <div id="chantScrollContainer" class="chant-scroll h-[330px] sm:h-[380px] max-h-[46vh] overflow-y-auto px-5 sm:px-7 py-5 text-[#2E312E] chant-font leading-[2.0] space-y-4" style="font-size: 16px;">
+          <div id="chantScrollContainer" class="chant-scroll h-[330px] sm:h-[380px] max-h-[46vh] overflow-y-auto px-5 sm:px-7 py-5 text-[#2E312E] chant-font leading-[2.0] space-y-4" >
             <div class="space-y-1.5">
               <p>나모라 다나다라 야야</p>
               <p>나막알약 바로기제 새바라야 모지사다바야</p>
@@ -335,7 +374,7 @@
             <div class="space-y-1.5 pb-6">
               <p>나모라 다나다라 야야</p>
               <p>나막알야 바로기제 새바라야 사바하</p>
-              <p class="pt-2.5 text-[#7A827A] font-sans" style="font-size: 0.85em;">(3번 반복 시) 나모라 다나다라 야야 나막알야 바로기제 새바라야 사바하 (×3)</p>
+              <p class="pt-2.5 text-[#7A827A] font-sans" style="font-size: 0.85em;">나모라 다나다라 야야 나막알야 바로기제 새바라야 사바하 (×3)</p>
             </div>
           </div>
 
@@ -577,11 +616,12 @@
 
   <script>
     const STORAGE_KEY = 'shinmyo_dharani_records_v1';
-    const FONT_SIZE_KEY = 'shinmyo_dharani_fontsize_v1';
-    const FONT_MIN = 12;
-    const FONT_MAX = 40;
-    const FONT_DEFAULT = 16;
-    const FONT_STEP = 2;
+    const LEGACY_FONT_SIZE_KEY = 'shinmyo_dharani_fontsize_v1';
+    const FONT_SIZE_KEY = 'shinmyo_dharani_page_fontscale_v1';
+    const FONT_MIN = 75;
+    const FONT_MAX = 175;
+    const FONT_DEFAULT = 100;
+    const FONT_STEP = 5;
     let currentFontSize = FONT_DEFAULT;
     const WISH_STORAGE_KEY = 'shinmyo_dharani_wishes_v1';
     const GOAL_STAGES = [21, 42, 50, 100, 150, 200, 250, 300];
@@ -1151,16 +1191,14 @@
     }
 
     function applyFontSize(size) {
-      // 기존 sm/md/lg 설정도 유지할 수 있도록 숫자로 변환합니다.
-      const legacySizes = { sm: 14, md: FONT_DEFAULT, lg: 18 };
-      const value = Object.prototype.hasOwnProperty.call(legacySizes, size)
-        ? legacySizes[size] : Number(size);
+      const value = Number(size);
       const validSize = Number.isFinite(value) && value > 0 ? value : FONT_DEFAULT;
       currentFontSize = Math.max(FONT_MIN, Math.min(FONT_MAX,
         Math.round(validSize / FONT_STEP) * FONT_STEP));
 
-      document.getElementById('chantScrollContainer').style.fontSize = `${currentFontSize}px`;
-      document.getElementById('fontSizeValue').textContent = currentFontSize;
+      document.documentElement.style.setProperty('--page-font-scale', String(currentFontSize / 100));
+      document.documentElement.dataset.largeFont = String(currentFontSize >= 140);
+      document.getElementById('fontSizeValue').textContent = `${currentFontSize}%`;
       document.querySelector('.font-size-btn[data-font="sm"]').disabled = currentFontSize <= FONT_MIN;
       document.querySelector('.font-size-btn[data-font="lg"]').disabled = currentFontSize >= FONT_MAX;
 
@@ -1281,9 +1319,19 @@
       initEvents();
       initRitualAndWishEvents();
 
-      let savedFont = 'md';
+      let savedFont = FONT_DEFAULT;
       try {
-        savedFont = localStorage.getItem(FONT_SIZE_KEY) || 'md';
+        const savedScale = localStorage.getItem(FONT_SIZE_KEY);
+        if (savedScale !== null) {
+          savedFont = savedScale;
+        } else {
+          const old = localStorage.getItem(LEGACY_FONT_SIZE_KEY);
+          const oldSizes = { sm: 14, md: 16, lg: 18 };
+          if (old !== null) {
+            const oldPx = Object.prototype.hasOwnProperty.call(oldSizes, old) ? oldSizes[old] : Number(old);
+            if (Number.isFinite(oldPx) && oldPx > 0) savedFont = oldPx / 16 * 100;
+          }
+        }
       } catch (e) {}
       applyFontSize(savedFont);
 
