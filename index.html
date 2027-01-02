@@ -133,6 +133,30 @@
     #shortcutDialog p { overflow-wrap: anywhere; }
     #shortcutDialog [hidden], #createShortcutBtn[hidden] { display: none; }
     @media (display-mode: standalone), (display-mode: fullscreen) { #createShortcutBtn { display: none; } }
+    #lotusBloom {
+      position: fixed; inset: 0; z-index: 45; pointer-events: none;
+      display: grid; place-items: center; animation: lotusShow 3s both;
+    }
+    #lotusBloom svg { width: min(96vw, 440px, 83vh); height: auto; filter: drop-shadow(0 6px 10px #8b3f5529); }
+    #lotusBloom .unfold { animation: lotusOpen 1.1s cubic-bezier(.22,.7,.25,1) both; }
+    #lotusBloom .glint { animation: lotusGlint .92s ease-in-out both; }
+    #lotusBloom .heart { animation: lotusHeart .55s .86s both; }
+    @keyframes lotusOpen {
+      from { transform: rotate(var(--bud)) scale(.56,.72); }
+      to { transform: rotate(var(--angle)); }
+    }
+    @keyframes lotusGlint {
+      0%,100% { opacity: 0; transform: scale(.1); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+    @keyframes lotusHeart { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes lotusShow {
+      0%,100% { opacity: 0; }
+      12%,80% { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #lotusBloom { display: none; }
+    }
   </style>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon.png" />
@@ -1115,6 +1139,65 @@
       }
     }
 
+    let bloomTimer;
+    function bloomLotus(count) {
+      clearTimeout(bloomTimer);
+      document.getElementById('lotusBloom')?.remove();
+      const finale = count === 300;
+      const layer = document.createElement('div');
+      layer.id = 'lotusBloom';
+      layer.setAttribute('aria-hidden', 'true');
+      // Each petal opens around its own base, from the outer whorl inwards.
+      function petal(angle, length, width, y, delay, tone) {
+        return `<g transform="translate(180 ${y})">
+          <g class="unfold" style="--angle:${angle}deg;--bud:${angle * .12}deg;animation-delay:${delay}ms">
+            <g transform="scale(${width} ${length})">
+              <path d="M0 0 C-45 -24 -33 -67 0 -110 C33 -67 45 -24 0 0Z" fill="url(#${tone})" stroke="#fff3ed" stroke-width="1.2"/>
+              <path d="M0 -108 Q-17 -48 0 -2 Q-5 -55 0 -108" fill="#fff" opacity=".52"/>
+              <path d="M0 -107 Q26 -46 0 -3 Q38 -43 0 -107" fill="#cf326c" opacity=".16"/>
+            </g>
+          </g></g>`;
+      }
+      const pairs = (angles, length, width, y, delay, tone) =>
+        angles.map((a,i) => (a ? [-a,a] : [0]).map(v =>
+          petal(v,length,width,y,delay+i*85,tone)).join('')).join('');
+      const stars = Array.from({length: finale ? 44 : 24}, (_,i) => {
+        const a = i * 2.4, r = 105 + i * 29 % 66;
+        return `<g transform="translate(${180+Math.cos(a)*r} ${154+Math.sin(a)*r*.77})">
+          <path class="glint" style="animation-delay:${350+i*47}ms" fill="#ffdf85" d="M0 -8 Q1 -1 6 0 Q1 1 0 8 Q-1 1 -6 0 Q-1 -1 0 -8"/>
+        </g>`;
+      }).join('');
+      layer.innerHTML = `<svg viewBox="0 0 360 310" width="360" height="310">
+        <defs>
+          <radialGradient id="aura"><stop stop-color="#fff7ce"/><stop offset=".55" stop-color="#ffdf93" stop-opacity=".48"/><stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/></radialGradient>
+          ${['#ce2864','#f45187','#ff88a4'].map((color,i)=>`
+            <linearGradient id="rose${i}" gradientUnits="userSpaceOnUse" x1="0" y1="-110" x2="0" y2="0">
+              <stop stop-color="${color}"/><stop offset=".35" stop-color="#ffa6be"/>
+              <stop offset=".75" stop-color="#fff4e9"/><stop offset="1" stop-color="#ffbe89"/>
+            </linearGradient>`).join('')}
+        </defs>
+        <ellipse cx="180" cy="154" rx="180" ry="154" fill="url(#aura)"/>
+        <g fill="none" stroke="#e9b85e" opacity=".75">
+          <circle cx="180" cy="147" r="118" stroke-width=".8"/>
+          <circle cx="180" cy="147" r="125" stroke-dasharray="1 7" stroke-linecap="round" stroke-width="2"/>
+          ${finale ? '<circle cx="180" cy="147" r="140" stroke-dasharray="2 5"/>' : ''}
+        </g>
+        <ellipse cx="180" cy="239" rx="93" ry="8" fill="#864345" opacity=".13"/>
+        ${pairs([62,32,0],1.27,1.35,202,50,'rose0')}
+        ${pairs([84,51,20],1.12,1.24,210,210,'rose1')}
+        ${pairs([70,35,0],.81,1,207,430,'rose2')}
+        <g class="heart">
+          ${Array.from({length:23},(_,i)=>`<g transform="translate(180 204) rotate(${(i-11)*6})"><path stroke="#ed9220" stroke-width="2" d="M0 0V-${42+i%3*4}"/><ellipse cy="-${42+i%3*4}" rx="2.5" ry="4" fill="#ffcb3e" stroke="#fff4ad"/></g>`).join('')}
+        </g>
+        ${pairs([96,67],1.01,1.04,210,120,'rose0')}
+        ${pairs([111,82],.76,1.08,207,310,'rose1')}
+        ${pairs([64,32,0],.49,.94,225,590,'rose2')}
+        ${stars}
+      </svg>`;
+      document.body.appendChild(layer);
+      bloomTimer = setTimeout(() => layer.remove(), 3100);
+    }
+
     function toggleBead(num, resetChantScroll = false) {
       const data = getDayData(selectedDateStr);
       const set = new Set(data.checked);
@@ -1124,6 +1207,9 @@
         set.delete(num);
       } else {
         set.add(num);
+        if (GOAL_STAGES.includes(set.size) && data.maxGoal === set.size) {
+          bloomLotus(set.size);
+        }
         if (set.size === 300) {
           showToast('300독 수행을 원만히 성취하셨습니다! 🙏');
         } else if (GOAL_STAGES.includes(set.size) && data.maxGoal === set.size) {
