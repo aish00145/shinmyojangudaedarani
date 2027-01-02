@@ -120,6 +120,19 @@
       [class~="sm:text-xs"] { font-size: calc(12px * var(--page-font-scale)) !important; }
       [class~="sm:text-xs"]:not([class*="leading-"]) { line-height: 1.4 !important; }
     }
+
+    .shortcut-header { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .shortcut-button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 40px; padding: 8px 10px; border: 1px solid #C4D1C5; border-radius: 12px; background: #EDF3ED; color: #3F5740; font-weight: 600; cursor: pointer; }
+    .shortcut-button:disabled { opacity: .6; cursor: wait; }
+    .shortcut-button:focus-visible, #shortcutDialog button:focus-visible, #shortcutUrl:focus-visible { outline: 2px solid #5C735E; outline-offset: 3px; }
+    #shortcutDialog { box-sizing: border-box; width: min(430px, calc(100% - 24px)); max-height: 85vh; max-height: 85dvh; overflow-y: auto; padding: 20px; border: 1px solid #DCE5DC; border-radius: 22px; background: #FAF9F6; color: #262926; }
+    #shortcutDialog::backdrop { background: rgba(38, 41, 38, .45); }
+    #shortcutDialog .shortcut-guide { margin-top: 14px; padding: 14px; border: 1px solid #E5E3DC; border-radius: 14px; background: white; }
+    #shortcutDialog ol { list-style: decimal; padding-left: 22px; margin-top: 8px; }
+    #shortcutDialog li + li { margin-top: 6px; }
+    #shortcutDialog p { overflow-wrap: anywhere; }
+    #shortcutDialog [hidden], #createShortcutBtn[hidden] { display: none; }
+    @media (display-mode: standalone), (display-mode: fullscreen) { #createShortcutBtn { display: none; } }
   </style>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon.png" />
@@ -132,9 +145,15 @@
   <main class="w-full max-w-md sm:max-w-lg flex flex-col gap-3.5 sm:gap-4 pb-12">
 
     <!-- 상단 헤더: 제목 및 일자 전환 안내 -->
-    <header class="px-0.5">
+    <header class="px-0.5 shortcut-header">
+      <div>
       <h1 class="text-base sm:text-lg font-bold text-[#232623] leading-tight">신묘장구대다라니</h1>
       <p class="text-[11px] text-[#7E837E] mt-0.5">매일 새벽 02:00 일자 전환</p>
+      </div>
+      <button id="createShortcutBtn" type="button" class="shortcut-button text-xs" aria-haspopup="dialog" aria-controls="shortcutDialog">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m-4-4 4 4 4-4M5 15v5h14v-5"/></svg>
+        바로가기 만들기
+      </button>
     </header>
 
     <!-- 상단 조작 영역: 진행률, 달력, 전체 글자 크기 -->
@@ -613,6 +632,45 @@
       <span id="toastText">저장되었습니다.</span>
     </div>
   </div>
+
+
+  <dialog id="shortcutDialog" aria-labelledby="shortcutTitle" aria-describedby="shortcutDescription">
+    <div class="flex items-center justify-between gap-2">
+      <h2 id="shortcutTitle" class="text-base font-bold">바로가기 만들기</h2>
+      <form method="dialog"><button type="submit" aria-label="바로가기 안내 닫기" class="shortcut-button text-xs">닫기</button></form>
+    </div>
+    <p id="shortcutDescription" class="text-sm mt-3">홈 화면에 아이콘을 추가하면 다음부터 바로 열 수 있습니다.</p>
+    <div class="flex items-center gap-3 mt-3">
+      <img src="./apple-touch-icon.png" width="48" height="48" alt="" class="rounded-xl" />
+      <span class="text-sm font-semibold">신묘장구대다라니</span>
+    </div>
+    <button id="installShortcutBtn" type="button" class="shortcut-button text-sm mt-3" hidden>홈 화면에 추가</button>
+    <p id="shortcutStatus" class="text-xs mt-2" role="status" aria-live="polite"></p>
+    <section class="shortcut-guide text-sm">
+      <h3 class="font-bold">아이폰 · 아이패드</h3>
+      <ol>
+        <li>이 페이지를 <strong>Safari</strong>에서 엽니다.</li>
+        <li>브라우저의 <strong>공유</strong> 버튼(네모 위로 화살표)을 누릅니다. 메뉴 안에 있을 수도 있습니다.</li>
+        <li><strong>홈 화면에 추가</strong>를 선택하고 <strong>추가</strong>를 누릅니다. ‘웹 앱으로 열기’가 보이면 켜 주세요.</li>
+      </ol>
+      <p class="text-xs mt-2 text-[#686D68]">‘홈 화면에 추가’가 안 보이면 공유 목록 아래의 ‘동작 편집’에서 찾아보세요.</p>
+    </section>
+    <section class="shortcut-guide text-sm">
+      <h3 class="font-bold">갤럭시 · 안드로이드</h3>
+      <ol>
+        <li>이 페이지를 <strong>Chrome</strong> 또는 <strong>삼성 인터넷</strong>에서 엽니다.</li>
+        <li>브라우저 <strong>메뉴(⋮ 또는 ☰)</strong>에서 <strong>홈 화면에 추가</strong> 또는 <strong>앱 설치</strong>를 선택합니다. 삼성 인터넷에서는 <strong>페이지 추가 → 홈 화면</strong>으로 표시될 수 있습니다.</li>
+        <li><strong>추가</strong> 또는 <strong>설치</strong>를 눌러 완료합니다.</li>
+      </ol>
+    </section>
+    <div class="shortcut-guide text-xs">
+      <p>카카오톡 등 앱 안에서 열었다면 메뉴에서 ‘다른 브라우저로 열기’를 선택하거나, 아래 주소를 복사해 Safari·Chrome·삼성 인터넷에서 열어 주세요.</p>
+      <label for="shortcutUrl" class="block mt-3 font-semibold">웹앱 주소</label>
+      <input id="shortcutUrl" type="url" readonly class="w-full mt-1 p-2 rounded-lg border border-[#DCE5DC] bg-white text-xs" />
+      <button id="copyShortcutUrlBtn" type="button" class="shortcut-button text-xs mt-2">주소 복사</button>
+      <p class="mt-2 text-[#686D68]">컴퓨터에서는 Chrome·Edge 메뉴의 앱 설치 기능을 이용할 수 있습니다.</p>
+    </div>
+  </dialog>
 
   <script>
     const STORAGE_KEY = 'shinmyo_dharani_records_v1';
@@ -1311,6 +1369,80 @@
         renderCalendar();
       });
     }
+
+
+    // 브라우저에서 제공하는 설치 요청을 저장하고, 미지원 환경에서는 수동 추가 방법을 안내합니다.
+    (function initShortcut() {
+      const openButton = document.getElementById('createShortcutBtn');
+      const dialog = document.getElementById('shortcutDialog');
+      const installButton = document.getElementById('installShortcutBtn');
+      const status = document.getElementById('shortcutStatus');
+      const urlInput = document.getElementById('shortcutUrl');
+      const standalone = window.matchMedia('(display-mode: standalone)');
+      let pendingInstall = null;
+      let installing = false;
+
+      function syncShortcut() {
+        openButton.hidden = standalone.matches || navigator.standalone === true;
+        installButton.hidden = !pendingInstall || openButton.hidden;
+      }
+      window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        pendingInstall = event;
+        syncShortcut();
+      });
+      window.addEventListener('appinstalled', () => {
+        pendingInstall = null;
+        openButton.hidden = true;
+        installButton.hidden = true;
+        if (dialog.open) dialog.close();
+        showToast('바로가기가 추가되었습니다. 홈 화면에서 확인해 주세요.');
+      });
+      if (standalone.addEventListener) standalone.addEventListener('change', syncShortcut);
+      openButton.addEventListener('click', () => {
+        status.textContent = '';
+        urlInput.value = new URL('./index.html', window.location.href).href;
+        syncShortcut();
+        if (!dialog.open) dialog.showModal();
+      });
+      installButton.addEventListener('click', async () => {
+        if (!pendingInstall || installing) return;
+        const request = pendingInstall;
+        pendingInstall = null;
+        installing = true;
+        installButton.disabled = true;
+        try {
+          await request.prompt();
+          const choice = await request.userChoice;
+          status.textContent = choice.outcome === 'accepted'
+            ? '설치를 요청했습니다. 브라우저 안내에 따라 완료해 주세요.'
+            : '나중에 다시 추가할 수 있습니다. 아래 브라우저 메뉴 안내를 이용해 주세요.';
+        } catch (error) {
+          status.textContent = '아래 안내에 따라 브라우저 메뉴에서 홈 화면에 추가해 주세요.';
+        } finally {
+          installing = false;
+          installButton.disabled = false;
+          syncShortcut();
+        }
+      });
+      document.getElementById('copyShortcutUrlBtn').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(urlInput.value);
+          status.textContent = '주소를 복사했습니다. 원하는 브라우저에 붙여넣어 주세요.';
+        } catch (error) {
+          urlInput.focus();
+          urlInput.select();
+          status.textContent = '주소를 길게 누르거나 선택한 뒤 복사해 주세요.';
+        }
+      });
+      dialog.addEventListener('click', (event) => {
+        if (event.target !== dialog) return;
+        const rect = dialog.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+      });
+      dialog.addEventListener('close', () => { if (!openButton.hidden) openButton.focus(); });
+      syncShortcut();
+    })();
 
     (function boot() {
       loadRecords();
