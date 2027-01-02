@@ -1206,7 +1206,7 @@
         set.delete(num);
       } else {
         set.add(num);
-        if (GOAL_STAGES.includes(set.size) && data.maxGoal === set.size) {
+        if (GOAL_STAGES.includes(set.size)) {
           bloomLotus(set.size);
         }
         if (set.size === 300) {
