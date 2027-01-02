@@ -133,10 +133,11 @@
     #shortcutDialog p { overflow-wrap: anywhere; }
     #shortcutDialog [hidden], #createShortcutBtn[hidden] { display: none; }
     @media (display-mode: standalone), (display-mode: fullscreen) { #createShortcutBtn { display: none; } }
+    #chantCard { position: relative; z-index: 46; }
     #lotusBloom {
       position: fixed; z-index: 45; pointer-events: none;
-      left: 50%; top: 50%; transform: translate(-50%, -50%);
-      width: min(100vw, 490px, 84vh); aspect-ratio: 1;
+      left: 50%; bottom: max(var(--offset, 16px), env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+      width: min(calc(min(100vw, 490px, 84vh) / 3), var(--room, 100vh)); aspect-ratio: 1;
       overflow: hidden; border-radius: 50%;
       --mist: radial-gradient(circle closest-side, #000 58%, rgba(0,0,0,.97) 69%, rgba(0,0,0,.78) 79%, rgba(0,0,0,.31) 90%, transparent 100%);
       -webkit-mask-image: var(--mist);
@@ -339,7 +340,7 @@
     </section>
 
     <!-- [1순위 상단 영역] 신묘장구대다라니 전문 독송문 카드 -->
-    <section class="flex flex-col">
+    <section id="chantCard" class="flex flex-col">
       <div class="w-full bg-white rounded-3xl border border-[#E8E6DF] shadow-[0_3px_14px_rgba(0,0,0,0.025)] overflow-hidden">
         <div class="px-4 sm:px-5 py-2.5 border-b border-[#F2F0EA] flex items-center justify-between gap-2 bg-[#FCFBF9]">
           <span class="text-xs font-semibold text-[#535A53]">
@@ -1194,7 +1195,24 @@
       drifting.forEach(([x,y,s,r],i)=>layer.querySelector('#air').insertAdjacentHTML('beforeend',`<g transform="translate(${x} ${y}) scale(${s}) rotate(${r})"><g class="float" style="animation-delay:${i*170}ms"><use href="#loose"/></g></g>`));
       
       document.body.appendChild(layer);
-      setTimeout(() => layer.remove(), 5100);
+      const card = document.getElementById('chantCard');
+      const toast = document.getElementById('toastMessage');
+      // Keep the bloom below the reading area, including while scrolling.
+      function placeBloom() {
+        if (!layer.isConnected) return;
+        const bottom = Math.max(16, window.innerHeight - toast.getBoundingClientRect().top + 8);
+        const room = Math.max(0, window.innerHeight - bottom - card.getBoundingClientRect().bottom - 4);
+        layer.style.setProperty('--offset', bottom + 'px');
+        layer.style.setProperty('--room', room + 'px');
+      }
+      requestAnimationFrame(placeBloom);
+      window.addEventListener('scroll', placeBloom, { passive: true });
+      window.addEventListener('resize', placeBloom);
+      setTimeout(() => {
+        window.removeEventListener('scroll', placeBloom);
+        window.removeEventListener('resize', placeBloom);
+        layer.remove();
+      }, 5100);
     }
 
     function toggleBead(num, resetChantScroll = false) {
