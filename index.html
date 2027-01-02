@@ -136,9 +136,11 @@
     #lotusBloom {
       position: fixed; z-index: 45; pointer-events: none;
       left: 50%; top: 50%; transform: translate(-50%, -50%);
-      width: min(88vw, 420px, 72vh); aspect-ratio: 1;
-      overflow: hidden; border-radius: 14%;
-      box-shadow: 0 12px 40px #73396424;
+      width: min(100vw, 490px, 84vh); aspect-ratio: 1;
+      overflow: hidden; border-radius: 50%;
+      --mist: radial-gradient(circle closest-side, #000 58%, rgba(0,0,0,.97) 69%, rgba(0,0,0,.78) 79%, rgba(0,0,0,.31) 90%, transparent 100%);
+      -webkit-mask-image: var(--mist);
+      mask-image: var(--mist);
       animation: lotusFade 5s ease-in-out both;
     }
     #lotusBloom svg { display: block; width: 100%; height: auto; }
@@ -1138,7 +1140,7 @@
       const layer = document.createElement('div');
       layer.id = 'lotusBloom';
       layer.setAttribute('aria-hidden', 'true');
-      layer.innerHTML = `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+      layer.innerHTML = `<svg viewBox="-23 -23 558 558" xmlns="http://www.w3.org/2000/svg">
 <defs>
 <radialGradient id="sky" r=".76"><stop stop-color="#fff6e6"/><stop offset=".49" stop-color="#fad8e8"/><stop offset=".78" stop-color="#efc9e7"/><stop offset="1" stop-color="#dfbee5"/></radialGradient>
 <radialGradient id="sun"><stop stop-color="#fff"/><stop offset=".58" stop-color="#fff6db" stop-opacity=".86"/><stop offset="1" stop-color="#fff2df" stop-opacity="0"/></radialGradient>
@@ -1148,7 +1150,7 @@
 <path id="loose" d="M-17 9C-6 4 -16 -11 16 -13Q15 13 -17 9" fill="url(#pink)" stroke="#fffaf9"/>
 <linearGradient id="pink" x2=".25" y2="1"><stop stop-color="#ffbfe0"/><stop offset="1" stop-color="#fffdfa"/></linearGradient>
 </defs>
-<path fill="url(#sky)" d="M0 0h512v512H0z"/>
+<path fill="url(#sky)" d="M-23 -23h558v558H-23z"/>
 <g id="scene">
 <g id="light">
 <circle cx="256" cy="233" r="201" fill="url(#sun)"/>
